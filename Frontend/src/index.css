@@ -1,0 +1,104 @@
+
+@import "tailwindcss";
+
+/* ==============================
+   ShopEase - Premium Theme
+================================ */
+
+@theme {
+  --color-primary: #20201f;
+  --color-secondary: #77736d;
+  --color-accent: #b66a4b;
+  --color-background: #f7f4ef;
+  --color-surface: #ffffff;
+  --color-border: #d9d1c6;
+
+  --font-sans: "Inter", "Segoe UI", sans-serif;
+}
+
+/* Global Reset */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #f7f4ef;
+  color: #20201f;
+  font-family: "Inter", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Selection */
+
+::selection {
+  background-color: #b66a4b;
+  color: #ffffff;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f7f4ef;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d9d1c6;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b66a4b;
+}
+
+/* Form Elements */
+
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Images */
+
+img {
+  max-width: 100%;
+}
+
+/* Links */
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Smooth Transitions */
+
+button,
+a,
+input,
+select,
+textarea {
+  transition: all 0.25s ease;
+}
+
+
+
+
