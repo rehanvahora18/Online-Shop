@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -35,10 +36,7 @@ function ProductDetails() {
   const { addToCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
-  const product = products.find(
-    (item) => String(item.id) === id
-  );
-
+  const product = products.find((item) => String(item.id) === id);
   const liked = product ? isWishlisted(product.id) : false;
 
   const [quantity, setQuantity] = useState(1);
@@ -46,6 +44,7 @@ function ProductDetails() {
 
   useEffect(() => {
     setSelectedImage("");
+    setQuantity(1);
   }, [id]);
 
   // REVIEW STATES
@@ -69,7 +68,6 @@ function ProductDetails() {
   const fetchReviews = async () => {
     try {
       setReviewsLoading(true);
-
       const response = await API.get(`reviews/?product=${id}`);
 
       setReviews(
@@ -108,7 +106,6 @@ function ProductDetails() {
     }
 
     const formData = new FormData();
-
     formData.append("product_id", product.id);
     formData.append("rating", rating);
     formData.append("comment", comment.trim());
@@ -121,13 +118,10 @@ function ProductDetails() {
       setSubmitting(true);
 
       await API.post("reviews/", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
       showSuccess("Your review has been submitted!");
-
       setRating(5);
       setComment("");
       setPhotos([]);
@@ -241,7 +235,6 @@ function ProductDetails() {
     }
 
     const formData = new FormData();
-
     formData.append("rating", editRating);
     formData.append("comment", editComment.trim());
 
@@ -253,13 +246,10 @@ function ProductDetails() {
       setUpdatingReview(true);
 
       await API.patch(`reviews/${review.id}/`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
       showSuccess("Review updated successfully!");
-
       handleCancelEdit();
       await fetchReviews();
     } catch (err) {
@@ -296,7 +286,6 @@ function ProductDetails() {
 
     try {
       await API.delete(`reviews/${review.id}/`);
-
       showSuccess("Review deleted successfully!");
 
       if (editingReviewId === review.id) {
@@ -319,7 +308,7 @@ function ProductDetails() {
 
   if (loading) {
     return (
-      <div className="min-h-[65vh] bg-[#F7F4EF] flex justify-center items-center">
+      <div className="min-h-[65vh] bg-[#F7F4EF] flex justify-center items-center px-4">
         <div className="flex items-center gap-4">
           <div className="h-9 w-9 border-[3px] border-[#E8D9CE] border-t-[#B66A4B] rounded-full animate-spin" />
           <span className="text-sm text-[#77736D]">
@@ -380,30 +369,24 @@ function ProductDetails() {
   const subtotal = Number(product.price) * quantity;
 
   // PRODUCT IMAGE GALLERY DATA
-  
-// PRODUCT IMAGE GALLERY DATA
+  const mainProductImage = product.uploaded_image || product.image;
 
-const mainProductImage = product.uploaded_image || product.image;
+  const productImages = [
+    ...(mainProductImage
+      ? [{ image: mainProductImage, alt_text: product.name }]
+      : []),
 
-const productImages = [
-  // Main product image: uploaded image or URL image
-  ...(mainProductImage
-    ? [{ image: mainProductImage, alt_text: product.name }]
-    : []),
-
-  // Additional gallery images: uploaded images or URL images
-  ...(Array.isArray(product.additional_images)
-    ? product.additional_images.map((item) => ({
-        ...item,
-        image: item.uploaded_image || item.image,
-      }))
-    : []),
-].filter(
-  (item, index, images) =>
-    item.image &&
-    images.findIndex((image) => image.image === item.image) === index
-);
-
+    ...(Array.isArray(product.additional_images)
+      ? product.additional_images.map((item) => ({
+          ...item,
+          image: item.uploaded_image || item.image,
+        }))
+      : []),
+  ].filter(
+    (item, index, images) =>
+      item.image &&
+      images.findIndex((image) => image.image === item.image) === index
+  );
 
   const activeImage = productImages.some(
     (item) => item.image === selectedImage
@@ -412,10 +395,10 @@ const productImages = [
     : productImages[0]?.image || "";
 
   return (
-    <main className="min-h-screen bg-[#F7F4EF] text-[#20201F]">
+    <main className="min-h-screen bg-[#F7F4EF] text-[#20201F] overflow-x-hidden">
 
       {/* BREADCRUMB */}
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 pt-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 pt-5 sm:pt-8">
         <Link
           to="/products"
           className="inline-flex items-center gap-2 text-xs font-medium text-[#77736D] hover:text-[#B66A4B] transition"
@@ -426,16 +409,16 @@ const productImages = [
       </div>
 
       {/* PRODUCT DETAILS */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-10 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 items-start">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 sm:gap-10 lg:gap-16 xl:gap-20 items-start">
 
           {/* PRODUCT IMAGE GALLERY */}
-          <div className="relative">
-            <div className="flex flex-col sm:flex-row gap-4">
+          <div className="relative min-w-0">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
 
               {/* IMAGE THUMBNAILS */}
               {productImages.length > 1 && (
-                <div className="order-2 sm:order-1 flex sm:flex-col gap-3 overflow-x-auto sm:overflow-y-auto sm:overflow-x-hidden sm:max-h-[680px] pb-2 sm:pb-0">
+                <div className="order-2 sm:order-1 flex sm:flex-col gap-2 sm:gap-3 overflow-x-auto sm:overflow-y-auto sm:overflow-x-hidden pb-2 sm:pb-0 sm:max-h-[680px]">
                   {productImages.map((item, index) => (
                     <button
                       key={`${item.image}-${index}`}
@@ -443,7 +426,7 @@ const productImages = [
                       onClick={() => setSelectedImage(item.image)}
                       aria-label={`Show product image ${index + 1}`}
                       aria-pressed={activeImage === item.image}
-                      className={`shrink-0 w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] rounded-xl overflow-hidden border-2 transition ${
+                      className={`shrink-0 w-16 h-16 sm:w-[76px] sm:h-[76px] lg:w-[82px] lg:h-[82px] rounded-lg sm:rounded-xl overflow-hidden border-2 transition ${
                         activeImage === item.image
                           ? "border-[#B66A4B]"
                           : "border-transparent hover:border-[#C9B8A8]"
@@ -464,15 +447,15 @@ const productImages = [
 
               {/* MAIN PRODUCT IMAGE */}
               <div className="relative order-1 sm:order-2 flex-1 min-w-0">
-                <div className="overflow-hidden rounded-2xl bg-[#EEE9E1]">
+                <div className="overflow-hidden rounded-xl sm:rounded-2xl bg-[#EEE9E1]">
                   {activeImage ? (
                     <img
                       src={activeImage}
                       alt={product.name}
-                      className="w-full h-[430px] sm:h-[550px] lg:h-[680px] object-contain hover:scale-105 transition-transform duration-700"
+                      className="w-full h-[min(90vw,430px)] sm:h-[550px] lg:h-[680px] object-contain"
                     />
                   ) : (
-                    <div className="w-full h-[430px] sm:h-[550px] lg:h-[680px] flex flex-col items-center justify-center text-[#A09A91]">
+                    <div className="w-full h-[min(90vw,430px)] sm:h-[550px] lg:h-[680px] flex flex-col items-center justify-center text-[#A09A91]">
                       <ShoppingBag size={55} strokeWidth={1} />
                       <p className="text-xs mt-4">
                         Product image unavailable
@@ -482,8 +465,8 @@ const productImages = [
                 </div>
 
                 {/* PRODUCT LABEL */}
-                <div className="absolute top-5 left-5 bg-white/90 backdrop-blur-sm rounded-full px-4 py-2">
-                  <span className="text-[10px] uppercase tracking-[1.5px] font-semibold text-[#77736D]">
+                <div className="absolute top-3 left-3 sm:top-5 sm:left-5 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1.5 sm:px-4 sm:py-2">
+                  <span className="text-[8px] sm:text-[10px] uppercase tracking-[1px] sm:tracking-[1.5px] font-semibold text-[#77736D]">
                     ShopEase Selection
                   </span>
                 </div>
@@ -495,10 +478,10 @@ const productImages = [
                   aria-label={
                     liked ? "Remove from wishlist" : "Add to wishlist"
                   }
-                  className="absolute top-5 right-5 z-10 w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-[#B66A4B] hover:scale-110 transition"
+                  className="absolute top-3 right-3 sm:top-5 sm:right-5 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-[#B66A4B] hover:scale-110 transition"
                 >
                   <Heart
-                    size={22}
+                    size={20}
                     fill={liked ? "currentColor" : "none"}
                     strokeWidth={1.8}
                   />
@@ -508,46 +491,46 @@ const productImages = [
           </div>
 
           {/* PRODUCT INFORMATION */}
-          <div className="lg:sticky lg:top-28 py-2 lg:py-8">
+          <div className="lg:sticky lg:top-28 py-1 sm:py-2 lg:py-8 min-w-0">
 
             <div className="flex items-center gap-3">
               <span className="w-7 h-px bg-[#B66A4B]" />
-              <p className="text-[10px] uppercase tracking-[3px] font-semibold text-[#B66A4B]">
+              <p className="text-[10px] uppercase tracking-[2px] sm:tracking-[3px] font-semibold text-[#B66A4B]">
                 {product.category || "Our Collection"}
               </p>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.055em] leading-[1.05] mt-6">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.045em] sm:tracking-[-0.055em] leading-tight sm:leading-[1.05] mt-4 sm:mt-6 break-words">
               {product.name}
               <span className="text-[#B66A4B]">.</span>
             </h1>
 
-            <div className="mt-8 flex items-end gap-3">
-              <p className="text-3xl sm:text-4xl font-semibold tracking-tight">
+            <div className="mt-5 sm:mt-8 flex flex-wrap items-end gap-2 sm:gap-3">
+              <p className="text-2xl sm:text-4xl font-semibold tracking-tight">
                 ₹{Number(product.price).toLocaleString("en-IN")}
               </p>
-              <span className="text-xs text-[#918A80] mb-2">
+              <span className="text-[11px] sm:text-xs text-[#918A80] mb-1 sm:mb-2">
                 Inclusive of listed price
               </span>
             </div>
 
-            <div className="w-full h-px bg-[#DDD5CA] mt-9" />
+            <div className="w-full h-px bg-[#DDD5CA] mt-6 sm:mt-9" />
 
-            <div className="mt-8">
+            <div className="mt-6 sm:mt-8">
               <p className="text-[10px] uppercase tracking-[2px] font-semibold text-[#918A80]">
                 Product description
               </p>
 
-              <p className="text-sm sm:text-base leading-8 text-[#77736D] mt-4">
+              <p className="text-sm sm:text-base leading-7 sm:leading-8 text-[#77736D] mt-3 sm:mt-4">
                 {product.description ||
                   "A quality product selected for your everyday lifestyle. Discover a thoughtful addition to your collection."}
               </p>
             </div>
 
             {/* STOCK STATUS */}
-            <div className="mt-8 flex items-center gap-3">
+            <div className="mt-6 sm:mt-8 flex items-center gap-3">
               <span
-                className={`w-2 h-2 rounded-full ${
+                className={`w-2 h-2 rounded-full shrink-0 ${
                   isOutOfStock ? "bg-red-500" : "bg-green-600"
                 }`}
               />
@@ -565,17 +548,15 @@ const productImages = [
             </div>
 
             {/* QUANTITY */}
-            <div className="mt-9">
-              <p className="text-[10px] uppercase tracking-[2px] font-semibold text-[#918A80] mb-4">
+            <div className="mt-7 sm:mt-9">
+              <p className="text-[10px] uppercase tracking-[2px] font-semibold text-[#918A80] mb-3 sm:mb-4">
                 Select quantity
               </p>
 
-              <div className="flex items-center justify-between gap-5 flex-wrap">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center bg-white border border-[#E5DED4] rounded-full p-1">
                   <button
-                    onClick={() =>
-                      setQuantity(Math.max(1, quantity - 1))
-                    }
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={quantity <= 1 || isOutOfStock}
                     aria-label="Decrease quantity"
                     className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-[#F7F4EF] disabled:opacity-30 transition"
@@ -583,14 +564,12 @@ const productImages = [
                     <Minus size={16} />
                   </button>
 
-                  <span className="w-12 text-center text-sm font-semibold tabular-nums">
+                  <span className="w-10 sm:w-12 text-center text-sm font-semibold tabular-nums">
                     {quantity}
                   </span>
 
                   <button
-                    onClick={() =>
-                      setQuantity(Math.min(stock, quantity + 1))
-                    }
+                    onClick={() => setQuantity(Math.min(stock, quantity + 1))}
                     disabled={quantity >= stock || isOutOfStock}
                     aria-label="Increase quantity"
                     className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-[#F7F4EF] disabled:opacity-30 transition"
@@ -611,7 +590,7 @@ const productImages = [
             <button
               onClick={() => addToCart(product, quantity)}
               disabled={isOutOfStock}
-              className="group w-full mt-8 bg-[#20201F] text-white py-4 px-6 rounded-full flex justify-center items-center gap-3 text-sm font-semibold hover:bg-[#B66A4B] disabled:bg-[#A09A91] disabled:cursor-not-allowed transition-all duration-300"
+              className="group w-full mt-6 sm:mt-8 bg-[#20201F] text-white py-3.5 sm:py-4 px-5 sm:px-6 rounded-full flex justify-center items-center gap-3 text-sm font-semibold hover:bg-[#B66A4B] disabled:bg-[#A09A91] disabled:cursor-not-allowed transition-all duration-300"
             >
               <ShoppingCart size={19} />
               {isOutOfStock ? "Out of Stock" : "Add to Cart"}
@@ -624,18 +603,18 @@ const productImages = [
             </button>
 
             {!isOutOfStock && (
-              <p className="text-center text-xs text-[#918A80] mt-4">
+              <p className="text-center text-xs text-[#918A80] mt-3 sm:mt-4">
                 Subtotal: ₹{subtotal.toLocaleString("en-IN")}
               </p>
             )}
 
             {/* TRUST INFORMATION */}
-            <div className="mt-10 border-t border-[#DDD5CA] pt-7 space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="w-11 h-11 rounded-full bg-white flex items-center justify-center text-[#B66A4B]">
+            <div className="mt-8 sm:mt-10 border-t border-[#DDD5CA] pt-6 sm:pt-7 space-y-5 sm:space-y-6">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full bg-white flex items-center justify-center text-[#B66A4B]">
                   <Truck size={20} strokeWidth={1.5} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-semibold">
                     Reliable home delivery
                   </h3>
@@ -645,11 +624,11 @@ const productImages = [
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="w-11 h-11 rounded-full bg-white flex items-center justify-center text-[#B66A4B]">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full bg-white flex items-center justify-center text-[#B66A4B]">
                   <ShieldCheck size={20} strokeWidth={1.5} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-semibold">
                     Quality assured products
                   </h3>
@@ -659,11 +638,11 @@ const productImages = [
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="w-11 h-11 rounded-full bg-white flex items-center justify-center text-[#B66A4B]">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full bg-white flex items-center justify-center text-[#B66A4B]">
                   <PackageCheck size={20} strokeWidth={1.5} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-semibold">
                     Easy shopping experience
                   </h3>
@@ -673,33 +652,32 @@ const productImages = [
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </section>
 
       {/* CUSTOMER REVIEWS */}
       <section className="bg-white border-t border-[#E5DED4]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-16 lg:py-20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-10 sm:py-16 lg:py-20">
 
           <div className="flex items-center gap-3">
             <span className="w-7 h-px bg-[#B66A4B]" />
-            <p className="text-[10px] uppercase tracking-[3px] font-semibold text-[#B66A4B]">
+            <p className="text-[10px] uppercase tracking-[2px] sm:tracking-[3px] font-semibold text-[#B66A4B]">
               Customer feedback
             </p>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mt-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mt-4 sm:mt-5">
             <div>
-              <h2 className="text-3xl sm:text-4xl font-medium tracking-tight">
+              <h2 className="text-2xl sm:text-4xl font-medium tracking-tight">
                 Reviews & Ratings
               </h2>
-              <p className="text-sm text-[#918A80] mt-3">
+              <p className="text-sm text-[#918A80] mt-2 sm:mt-3">
                 Honest experiences shared by our customers.
               </p>
             </div>
 
-            <div className="flex items-center gap-4 bg-[#F7F4EF] rounded-2xl px-6 py-4">
+            <div className="flex items-center gap-4 bg-[#F7F4EF] rounded-2xl px-5 sm:px-6 py-4 w-fit max-w-full">
               <div>
                 <p className="text-3xl font-semibold">
                   {averageRating.toFixed(1)}
@@ -726,7 +704,7 @@ const productImages = [
           </div>
 
           {/* WRITE REVIEW */}
-          <div className="mt-12 bg-[#F7F4EF] rounded-2xl p-6 sm:p-9">
+          <div className="mt-8 sm:mt-12 bg-[#F7F4EF] rounded-xl sm:rounded-2xl p-4 sm:p-9">
             <div className="flex items-center gap-3">
               <MessageSquare size={20} className="text-[#B66A4B]" />
               <h3 className="text-lg font-semibold">
@@ -747,7 +725,6 @@ const productImages = [
               </p>
             ) : (
               <form onSubmit={handleReviewSubmit} className="mt-6">
-
                 <label className="text-xs font-semibold text-[#77736D]">
                   Your Rating
                 </label>
@@ -758,17 +735,18 @@ const productImages = [
                       type="button"
                       key={star}
                       onClick={() => setRating(star)}
+                      aria-label={`Rate ${star} stars`}
                       className="text-[#D49A36] hover:scale-110 transition"
                     >
                       <Star
-                        size={28}
+                        size={26}
                         fill={star <= rating ? "currentColor" : "none"}
                       />
                     </button>
                   ))}
                 </div>
 
-                <label className="block text-xs font-semibold text-[#77736D] mt-7 mb-3">
+                <label className="block text-xs font-semibold text-[#77736D] mt-6 sm:mt-7 mb-3">
                   Your Review
                 </label>
 
@@ -777,19 +755,19 @@ const productImages = [
                   onChange={(e) => setComment(e.target.value)}
                   rows="4"
                   placeholder="Share your experience with this product..."
-                  className="w-full bg-white border border-[#E5DED4] rounded-xl p-4 text-sm outline-none focus:border-[#B66A4B] resize-none"
+                  className="w-full min-w-0 bg-white border border-[#E5DED4] rounded-xl p-3 sm:p-4 text-sm outline-none focus:border-[#B66A4B] resize-y"
                   required
                 />
 
-                <label className="block text-xs font-semibold text-[#77736D] mt-7 mb-3">
+                <label className="block text-xs font-semibold text-[#77736D] mt-6 sm:mt-7 mb-3">
                   Upload Product Photos (Maximum 5)
                 </label>
 
                 <label
                   htmlFor="review-photos"
-                  className="flex items-center justify-center gap-3 bg-white border border-dashed border-[#C9B8A8] rounded-xl p-6 cursor-pointer hover:border-[#B66A4B] transition"
+                  className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 bg-white border border-dashed border-[#C9B8A8] rounded-xl p-5 sm:p-6 cursor-pointer hover:border-[#B66A4B] transition text-center"
                 >
-                  <Camera size={22} className="text-[#B66A4B]" />
+                  <Camera size={22} className="text-[#B66A4B] shrink-0" />
                   <span className="text-sm text-[#77736D]">
                     Choose product photos
                   </span>
@@ -812,7 +790,7 @@ const productImages = [
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="mt-7 bg-[#20201F] text-white px-8 py-3.5 rounded-full text-sm font-semibold hover:bg-[#B66A4B] disabled:opacity-50 transition"
+                  className="w-full sm:w-auto mt-6 sm:mt-7 bg-[#20201F] text-white px-8 py-3.5 rounded-full text-sm font-semibold hover:bg-[#B66A4B] disabled:opacity-50 transition"
                 >
                   {submitting ? "Submitting..." : "Submit Review"}
                 </button>
@@ -821,8 +799,8 @@ const productImages = [
           </div>
 
           {/* REVIEWS LIST */}
-          <div className="mt-14">
-            <h3 className="text-xl font-semibold">
+          <div className="mt-10 sm:mt-14">
+            <h3 className="text-lg sm:text-xl font-semibold">
               Customer Experiences
             </h3>
 
@@ -831,7 +809,7 @@ const productImages = [
                 Loading reviews...
               </p>
             ) : reviews.length === 0 ? (
-              <div className="text-center py-14 mt-6 bg-[#F7F4EF] rounded-2xl">
+              <div className="text-center py-10 sm:py-14 mt-6 bg-[#F7F4EF] rounded-2xl px-4">
                 <MessageSquare
                   size={30}
                   className="mx-auto text-[#B66A4B]"
@@ -844,15 +822,15 @@ const productImages = [
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-7">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mt-6 sm:mt-7">
                 {reviews.map((review) => (
                   <div
                     key={review.id}
-                    className="border border-[#E5DED4] rounded-2xl p-6"
+                    className="min-w-0 border border-[#E5DED4] rounded-xl sm:rounded-2xl p-4 sm:p-6"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="font-semibold text-sm">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm break-words">
                           {review.username}
                         </p>
                         <p className="text-xs text-[#918A80] mt-1">
@@ -860,11 +838,11 @@ const productImages = [
                         </p>
                       </div>
 
-                      <div className="flex text-[#D49A36]">
+                      <div className="flex text-[#D49A36] shrink-0">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <Star
                             key={star}
-                            size={15}
+                            size={14}
                             fill={
                               star <= Number(review.rating)
                                 ? "currentColor"
@@ -877,7 +855,7 @@ const productImages = [
 
                     {/* EDIT AND DELETE BUTTONS */}
                     {review.is_owner && editingReviewId !== review.id && (
-                      <div className="flex gap-3 mt-4">
+                      <div className="flex flex-wrap gap-4 mt-4">
                         <button
                           type="button"
                           onClick={() => handleEditClick(review)}
@@ -914,10 +892,11 @@ const productImages = [
                               type="button"
                               key={star}
                               onClick={() => setEditRating(star)}
+                              aria-label={`Rate ${star} stars`}
                               className="text-[#D49A36] hover:scale-110 transition"
                             >
                               <Star
-                                size={25}
+                                size={24}
                                 fill={
                                   star <= editRating
                                     ? "currentColor"
@@ -937,7 +916,7 @@ const productImages = [
                           onChange={(e) => setEditComment(e.target.value)}
                           rows="4"
                           required
-                          className="w-full bg-[#F7F4EF] border border-[#E5DED4] rounded-xl p-4 text-sm outline-none focus:border-[#B66A4B] resize-none"
+                          className="w-full min-w-0 bg-[#F7F4EF] border border-[#E5DED4] rounded-xl p-3 sm:p-4 text-sm outline-none focus:border-[#B66A4B] resize-y"
                         />
 
                         <p className="text-xs font-semibold text-[#77736D] mt-5 mb-3">
@@ -945,13 +924,13 @@ const productImages = [
                         </p>
 
                         {review.photos.length > 0 && (
-                          <div className="flex flex-wrap gap-3 mb-5">
+                          <div className="flex flex-wrap gap-2 sm:gap-3 mb-5">
                             {review.photos.map((photo) => (
                               <img
                                 key={photo.id}
                                 src={photo.image}
                                 alt="Existing customer upload"
-                                className="w-16 h-16 object-cover rounded-lg border border-[#E5DED4]"
+                                className="w-14 h-14 sm:w-16 sm:h-16 object-cover rounded-lg border border-[#E5DED4]"
                               />
                             ))}
                           </div>
@@ -959,7 +938,7 @@ const productImages = [
 
                         <label
                           htmlFor={`edit-review-photos-${review.id}`}
-                          className="flex items-center justify-center gap-3 bg-[#F7F4EF] border border-dashed border-[#C9B8A8] rounded-xl p-5 cursor-pointer hover:border-[#B66A4B] transition"
+                          className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 bg-[#F7F4EF] border border-dashed border-[#C9B8A8] rounded-xl p-4 sm:p-5 cursor-pointer hover:border-[#B66A4B] transition text-center"
                         >
                           <Camera size={20} className="text-[#B66A4B]" />
                           <span className="text-xs text-[#77736D]">
@@ -986,11 +965,11 @@ const productImages = [
                           </p>
                         )}
 
-                        <div className="flex flex-wrap gap-3 mt-6">
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-6">
                           <button
                             type="submit"
                             disabled={updatingReview}
-                            className="inline-flex items-center gap-2 bg-[#20201F] text-white px-5 py-3 rounded-full text-xs font-semibold hover:bg-[#B66A4B] disabled:opacity-50 transition"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#20201F] text-white px-5 py-3 rounded-full text-xs font-semibold hover:bg-[#B66A4B] disabled:opacity-50 transition"
                           >
                             {updatingReview ? "Saving..." : "Save Changes"}
                           </button>
@@ -999,7 +978,7 @@ const productImages = [
                             type="button"
                             onClick={handleCancelEdit}
                             disabled={updatingReview}
-                            className="inline-flex items-center gap-2 border border-[#DDD5CA] px-5 py-3 rounded-full text-xs font-semibold hover:bg-[#F7F4EF] transition"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#DDD5CA] px-5 py-3 rounded-full text-xs font-semibold hover:bg-[#F7F4EF] transition"
                           >
                             <X size={14} />
                             Cancel
@@ -1008,12 +987,12 @@ const productImages = [
                       </form>
                     ) : (
                       <>
-                        <p className="text-sm text-[#77736D] leading-7 mt-5 whitespace-pre-wrap">
+                        <p className="text-sm text-[#77736D] leading-7 mt-5 whitespace-pre-wrap break-words">
                           {review.comment}
                         </p>
 
                         {review.photos && review.photos.length > 0 && (
-                          <div className="flex flex-wrap gap-3 mt-5">
+                          <div className="flex flex-wrap gap-2 sm:gap-3 mt-5">
                             {review.photos.map((photo) => (
                               <a
                                 key={photo.id}
@@ -1024,7 +1003,7 @@ const productImages = [
                                 <img
                                   src={photo.image}
                                   alt="Customer product"
-                                  className="w-20 h-20 object-cover rounded-lg border border-[#E5DED4] hover:opacity-80 transition"
+                                  className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-lg border border-[#E5DED4] hover:opacity-80 transition"
                                 />
                               </a>
                             ))}
@@ -1042,7 +1021,7 @@ const productImages = [
 
       {/* BACK TO SHOP */}
       <section className="border-t border-[#E5DED4] bg-white">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-7 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <p className="text-sm text-[#77736D]">
             Looking for something else?
           </p>
