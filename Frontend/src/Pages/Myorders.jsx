@@ -92,7 +92,6 @@ async function downloadInvoice(order) {
   const margin = 15;
   let y = 20;
 
-  // Column positions
   const qtyX = 137;
   const priceX = 166;
   const totalX = pageWidth - margin - 2;
@@ -107,7 +106,6 @@ async function downloadInvoice(order) {
       maximumFractionDigits: 2,
     })}`;
 
-  // Calculate subtotal from products if backend subtotal is missing or zero
   const itemsSubtotal = (order.items || []).reduce(
     (sum, item) =>
       sum + Number(item.price || 0) * Number(item.quantity || 0),
@@ -286,20 +284,16 @@ async function downloadInvoice(order) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
 
-    // Product Name
     addText(productName, margin + 20, y + 1);
 
-    // Quantity
     addText(item.quantity, qtyX, y + 1, {
       align: "center",
     });
 
-    // Price - Right aligned
     addText(money(item.price), priceX, y + 1, {
       align: "right",
     });
 
-    // Item Total - Right aligned
     const itemTotal =
       Number(item.price || 0) * Number(item.quantity || 0);
 
@@ -388,7 +382,6 @@ async function downloadInvoice(order) {
     { align: "center" }
   );
 
-  // Download PDF
   doc.save(`ShopEase-Invoice-ORD-${order.id}.pdf`);
 }
 
@@ -399,7 +392,6 @@ function Myorders() {
   const [error, setError] = useState("");
   const [actionLoading, setActionLoading] = useState(null);
 
-
   async function fetchOrders() {
     try {
       setLoading(true);
@@ -407,7 +399,6 @@ function Myorders() {
 
       const response = await API.get("orders/");
       setOrders(response.data);
-
     } catch (error) {
       console.error("Error loading orders:", error);
 
@@ -417,17 +408,14 @@ function Myorders() {
 
       setError(message);
       showError(message);
-
     } finally {
       setLoading(false);
     }
   }
 
-
   useEffect(() => {
     fetchOrders();
   }, []);
-
 
   function getStatusStyle(status) {
     const styles = {
@@ -437,28 +425,24 @@ function Myorders() {
         border: "border-amber-200",
         icon: Clock3,
       },
-
       Processing: {
         color: "text-blue-700",
         background: "bg-blue-50",
         border: "border-blue-200",
         icon: RefreshCw,
       },
-
       Shipped: {
         color: "text-violet-700",
         background: "bg-violet-50",
         border: "border-violet-200",
         icon: Truck,
       },
-
       Delivered: {
         color: "text-green-700",
         background: "bg-green-50",
         border: "border-green-200",
         icon: CheckCircle2,
       },
-
       Cancelled: {
         color: "text-red-700",
         background: "bg-red-50",
@@ -474,7 +458,6 @@ function Myorders() {
       icon: Package,
     };
   }
-
 
   async function cancelOrder(orderId) {
     const confirmed = await showConfirm(
@@ -498,7 +481,6 @@ function Myorders() {
       );
 
       await fetchOrders();
-
     } catch (error) {
       console.error("Cancel order error:", error);
 
@@ -506,12 +488,10 @@ function Myorders() {
         error.response?.data?.detail ||
         "Unable to cancel your order. Please try again."
       );
-
     } finally {
       setActionLoading(null);
     }
   }
-
 
   async function requestReturn(orderId) {
     const result = await Swal.fire({
@@ -561,7 +541,6 @@ function Myorders() {
       );
 
       await fetchOrders();
-
     } catch (error) {
       console.error("Return request error:", error);
 
@@ -570,19 +549,16 @@ function Myorders() {
         error.response?.data?.reason?.[0] ||
         "Unable to submit return request."
       );
-
     } finally {
       setActionLoading(null);
     }
   }
-
 
   function getTrackingIndex(status) {
     return trackingSteps.findIndex(
       (step) => step.status === status
     );
   }
-
 
   const totalSpent = orders
     .filter((order) => order.status !== "Cancelled")
@@ -600,12 +576,11 @@ function Myorders() {
       !["Delivered", "Cancelled"].includes(order.status)
   ).length;
 
-
   return (
-    <div className="bg-[#F7F4EF] min-h-screen">
+    <div className="bg-[#F7F4EF] min-h-screen overflow-x-hidden">
 
       {/* Header */}
-      <section className="bg-[#20201F] text-white px-5 sm:px-8 py-14 sm:py-20">
+      <section className="bg-[#20201F] text-white px-4 sm:px-8 py-12 sm:py-20">
         <div className="max-w-7xl mx-auto">
 
           <p className="text-[#C58B70] text-xs font-semibold uppercase tracking-[3px] mb-4">
@@ -624,11 +599,11 @@ function Myorders() {
               </p>
             </div>
 
-           <Link
+            <Link
               to="/products"
-              className="inline-flex items-center justify-center gap-3 !bg-white !text-[#20201F] px-6 py-4 rounded-full text-sm font-semibold hover:!bg-[#C58B70] hover:!text-white transition-all duration-300"
-           >
-               Continue Shopping <ArrowUpRight size={17} />
+              className="inline-flex items-center justify-center gap-3 !bg-white !text-[#20201F] px-6 py-4 rounded-full text-sm font-semibold hover:!bg-[#C58B70] hover:!text-white transition-all duration-300 w-full sm:w-auto"
+            >
+              Continue Shopping <ArrowUpRight size={17} />
             </Link>
 
           </div>
@@ -636,7 +611,7 @@ function Myorders() {
       </section>
 
 
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-14">
 
         {loading ? (
 
@@ -650,7 +625,7 @@ function Myorders() {
 
         ) : error ? (
 
-          <div className="bg-white border border-[#EAE5DD] rounded-2xl text-center py-20 px-5">
+          <div className="bg-white border border-[#EAE5DD] rounded-2xl text-center py-16 sm:py-20 px-5">
 
             <div className="w-16 h-16 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
               <Package size={28} />
@@ -666,7 +641,7 @@ function Myorders() {
 
             <button
               onClick={fetchOrders}
-              className="mt-7 inline-flex items-center gap-2 bg-[#20201F] text-white px-7 py-3 rounded-full text-sm font-semibold hover:bg-[#B66A4B] transition-colors"
+              className="mt-7 inline-flex items-center justify-center gap-2 bg-[#20201F] text-white px-7 py-3 rounded-full text-sm font-semibold hover:bg-[#B66A4B] transition-colors"
             >
               <RefreshCw size={15} /> Try Again
             </button>
@@ -678,15 +653,13 @@ function Myorders() {
           <>
 
             {/* Statistics */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-8 sm:mb-10">
 
-              <div className="bg-white border border-[#EAE5DD] rounded-2xl p-6">
-
+              <div className="bg-white border border-[#EAE5DD] rounded-2xl p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                   <p className="text-xs uppercase tracking-[1.5px] text-[#99938A] font-semibold">
                     Total Orders
                   </p>
-
                   <ShoppingBag size={20} className="text-[#B66A4B]" />
                 </div>
 
@@ -697,17 +670,14 @@ function Myorders() {
                 <p className="text-xs text-[#99938A] mt-2">
                   Orders placed so far
                 </p>
-
               </div>
 
 
-              <div className="bg-white border border-[#EAE5DD] rounded-2xl p-6">
-
+              <div className="bg-white border border-[#EAE5DD] rounded-2xl p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                   <p className="text-xs uppercase tracking-[1.5px] text-[#99938A] font-semibold">
                     In Progress
                   </p>
-
                   <Truck size={20} className="text-[#B66A4B]" />
                 </div>
 
@@ -718,17 +688,14 @@ function Myorders() {
                 <p className="text-xs text-[#99938A] mt-2">
                   Orders being processed
                 </p>
-
               </div>
 
 
-              <div className="bg-white border border-[#EAE5DD] rounded-2xl p-6">
-
+              <div className="bg-white border border-[#EAE5DD] rounded-2xl p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                   <p className="text-xs uppercase tracking-[1.5px] text-[#99938A] font-semibold">
                     Delivered
                   </p>
-
                   <CheckCircle2 size={20} className="text-green-700" />
                 </div>
 
@@ -739,17 +706,16 @@ function Myorders() {
                 <p className="text-xs text-[#99938A] mt-2">
                   Successfully delivered
                 </p>
-
               </div>
 
             </div>
 
 
             {/* Orders Heading */}
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-7">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6 sm:mb-7">
 
               <div>
-                <h2 className="text-2xl font-semibold text-[#20201F]">
+                <h2 className="text-xl sm:text-2xl font-semibold text-[#20201F]">
                   Order History
                 </h2>
 
@@ -767,7 +733,7 @@ function Myorders() {
 
             {orders.length === 0 ? (
 
-              <div className="bg-white border border-[#EAE5DD] rounded-2xl text-center py-24 px-5">
+              <div className="bg-white border border-[#EAE5DD] rounded-2xl text-center py-16 sm:py-24 px-5">
 
                 <div className="w-20 h-20 rounded-full bg-[#F3F0EB] flex items-center justify-center mx-auto">
                   <Package size={34} strokeWidth={1.3} className="text-[#B66A4B]" />
@@ -787,7 +753,7 @@ function Myorders() {
 
                 <Link
                   to="/products"
-                  className="inline-flex items-center gap-3 bg-[#20201F] text-white px-7 py-4 rounded-full mt-8 text-sm font-semibold hover:bg-[#B66A4B] transition-colors"
+                  className="inline-flex items-center justify-center gap-3 bg-[#20201F] text-white px-7 py-4 rounded-full mt-8 text-sm font-semibold hover:bg-[#B66A4B] transition-colors w-full sm:w-auto"
                 >
                   Start Shopping <ArrowRight size={17} />
                 </Link>
@@ -796,7 +762,7 @@ function Myorders() {
 
             ) : (
 
-              <div className="space-y-6">
+              <div className="space-y-5 sm:space-y-6">
 
                 {orders.map((order) => {
 
@@ -813,9 +779,9 @@ function Myorders() {
                     >
 
                       {/* Order Header */}
-                      <div className="p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                      <div className="p-4 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
 
-                        <div className="flex flex-wrap gap-x-10 gap-y-4">
+                        <div className="flex flex-wrap gap-x-6 sm:gap-x-10 gap-y-4">
 
                           <div>
                             <p className="text-[10px] uppercase tracking-[1.5px] text-[#99938A] font-semibold">
@@ -833,15 +799,13 @@ function Myorders() {
                             </p>
 
                             <p className="flex items-center gap-2 text-sm font-medium text-[#20201F] mt-2">
-
-                              <CalendarDays size={15} className="text-[#B66A4B]" />
+                              <CalendarDays size={15} className="text-[#B66A4B] shrink-0" />
 
                               {new Date(order.created_at).toLocaleDateString("en-IN", {
                                 day: "2-digit",
                                 month: "short",
                                 year: "numeric",
                               })}
-
                             </p>
                           </div>
 
@@ -861,9 +825,9 @@ function Myorders() {
 
 
                       {/* Order Tracking */}
-                      <div className="p-5 sm:p-7 bg-[#FCFBF9]">
+                      <div className="p-4 sm:p-7 bg-[#FCFBF9]">
 
-                        <div className="flex items-center gap-2 mb-7">
+                        <div className="flex items-center gap-2 mb-6 sm:mb-7">
                           <MapPin size={17} className="text-[#B66A4B]" />
 
                           <h3 className="text-sm font-semibold text-[#20201F]">
@@ -874,7 +838,7 @@ function Myorders() {
 
                         {order.status === "Cancelled" ? (
 
-                          <div className="flex items-center gap-3 bg-red-50 border border-red-100 rounded-xl p-4">
+                          <div className="flex items-start sm:items-center gap-3 bg-red-50 border border-red-100 rounded-xl p-4">
 
                             <XCircle size={23} className="text-red-600 shrink-0" />
 
@@ -892,57 +856,59 @@ function Myorders() {
 
                         ) : (
 
-                          <div className="grid grid-cols-4 gap-2">
+                          <div className="overflow-x-auto pb-2">
+                            <div className="grid grid-cols-4 gap-2 min-w-[420px]">
 
-                            {trackingSteps.map((step, index) => {
+                              {trackingSteps.map((step, index) => {
 
-                              const StepIcon = step.icon;
-                              const completed = index <= trackingIndex;
+                                const StepIcon = step.icon;
+                                const completed = index <= trackingIndex;
 
-                              return (
-
-                                <div
-                                  key={step.status}
-                                  className="relative flex flex-col items-center text-center"
-                                >
+                                return (
 
                                   <div
-                                    className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-2 transition-colors ${
-                                      completed
-                                        ? "bg-[#B66A4B] border-[#B66A4B] text-white"
-                                        : "bg-white border-[#DDD6CC] text-[#AAA198]"
-                                    }`}
+                                    key={step.status}
+                                    className="relative flex flex-col items-center text-center"
                                   >
-                                    <StepIcon size={19} />
-                                  </div>
-
-                                  <p
-                                    className={`text-[10px] sm:text-xs mt-3 font-semibold ${
-                                      completed
-                                        ? "text-[#20201F]"
-                                        : "text-[#AAA198]"
-                                    }`}
-                                  >
-                                    {step.label}
-                                  </p>
-
-                                  {index < trackingSteps.length - 1 && (
 
                                     <div
-                                      className={`absolute top-5 sm:top-6 left-[calc(50%+22px)] sm:left-[calc(50%+26px)] w-[calc(100%-24px)] h-[3px] ${
-                                        index < trackingIndex
-                                          ? "bg-[#B66A4B]"
-                                          : "bg-[#E5DED5]"
+                                      className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-2 transition-colors ${
+                                        completed
+                                          ? "bg-[#B66A4B] border-[#B66A4B] text-white"
+                                          : "bg-white border-[#DDD6CC] text-[#AAA198]"
                                       }`}
-                                    />
+                                    >
+                                      <StepIcon size={19} />
+                                    </div>
 
-                                  )}
+                                    <p
+                                      className={`text-[10px] sm:text-xs mt-3 font-semibold ${
+                                        completed
+                                          ? "text-[#20201F]"
+                                          : "text-[#AAA198]"
+                                      }`}
+                                    >
+                                      {step.label}
+                                    </p>
 
-                                </div>
+                                    {index < trackingSteps.length - 1 && (
 
-                              );
-                            })}
+                                      <div
+                                        className={`absolute top-5 sm:top-6 left-[calc(50%+22px)] sm:left-[calc(50%+26px)] w-[calc(100%-24px)] h-[3px] ${
+                                          index < trackingIndex
+                                            ? "bg-[#B66A4B]"
+                                            : "bg-[#E5DED5]"
+                                        }`}
+                                      />
 
+                                    )}
+
+                                  </div>
+
+                                );
+                              })}
+
+                            </div>
                           </div>
 
                         )}
@@ -950,7 +916,7 @@ function Myorders() {
 
                         {order.status !== "Cancelled" && (
 
-                          <p className="text-xs text-[#77736D] text-center mt-6">
+                          <p className="text-xs text-[#77736D] text-center mt-5 sm:mt-6">
                             {order.status === "Delivered"
                               ? "Your order has been successfully delivered."
                               : `Your order is currently ${order.status.toLowerCase()}.`}
@@ -965,7 +931,7 @@ function Myorders() {
 
 
                       {/* Order Items */}
-                      <div className="p-5 sm:p-7">
+                      <div className="p-4 sm:p-7">
 
                         <p className="text-[10px] uppercase tracking-[1.5px] text-[#99938A] font-semibold mb-5">
                           Items in this order
@@ -977,12 +943,12 @@ function Myorders() {
 
                             <div
                               key={item.id}
-                              className="flex items-center justify-between gap-4"
+                              className="flex items-center justify-between gap-2 sm:gap-4"
                             >
 
                               <div className="flex items-center gap-3 min-w-0">
 
-                                <div className="w-11 h-11 rounded-xl bg-[#F3F0EB] flex items-center justify-center shrink-0">
+                                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F3F0EB] flex items-center justify-center shrink-0">
                                   <Package size={19} className="text-[#B66A4B]" />
                                 </div>
 
@@ -1000,7 +966,7 @@ function Myorders() {
 
                               </div>
 
-                              <p className="text-sm font-semibold text-[#20201F] whitespace-nowrap">
+                              <p className="text-xs sm:text-sm font-semibold text-[#20201F] whitespace-nowrap shrink-0">
                                 ₹{(
                                   Number(item.price) * item.quantity
                                 ).toLocaleString("en-IN")}
@@ -1014,17 +980,17 @@ function Myorders() {
 
 
                         {/* Price Breakdown */}
-                        <div className="border-t border-[#EEE9E2] mt-7 pt-5">
+                        <div className="border-t border-[#EEE9E2] mt-6 sm:mt-7 pt-5">
 
-                          <div className="max-w-sm ml-auto space-y-3">
+                          <div className="w-full sm:max-w-sm sm:ml-auto space-y-3">
 
                             {order.subtotal_amount !== undefined && (
 
-                              <div className="flex justify-between text-sm text-[#77736D]">
+                              <div className="flex justify-between gap-3 text-sm text-[#77736D]">
 
                                 <span>Subtotal</span>
 
-                                <span>
+                                <span className="whitespace-nowrap">
                                   ₹{Number(order.subtotal_amount).toLocaleString("en-IN")}
                                 </span>
 
@@ -1035,13 +1001,13 @@ function Myorders() {
 
                             {Number(order.discount_amount) > 0 && (
 
-                              <div className="flex justify-between text-sm text-green-700">
+                              <div className="flex justify-between gap-3 text-sm text-green-700">
 
-                                <span>
+                                <span className="min-w-0">
                                   Discount {order.coupon_code ? `(${order.coupon_code})` : ""}
                                 </span>
 
-                                <span>
+                                <span className="whitespace-nowrap">
                                   - ₹{Number(order.discount_amount).toLocaleString("en-IN")}
                                 </span>
 
@@ -1050,13 +1016,13 @@ function Myorders() {
                             )}
 
 
-                            <div className="border-t border-[#EEE9E2] pt-4 flex justify-between items-center">
+                            <div className="border-t border-[#EEE9E2] pt-4 flex justify-between items-center gap-3">
 
                               <span className="font-semibold text-[#20201F]">
                                 Total Amount
                               </span>
 
-                              <span className="text-xl font-bold text-[#20201F]">
+                              <span className="text-lg sm:text-xl font-bold text-[#20201F] whitespace-nowrap">
                                 ₹{Number(order.total_amount).toLocaleString("en-IN")}
                               </span>
 
@@ -1075,13 +1041,11 @@ function Myorders() {
                             <div className="flex flex-wrap items-center justify-between gap-3">
 
                               <div className="flex items-center gap-2">
-
                                 <RotateCcw size={18} className="text-[#B66A4B]" />
 
                                 <p className="text-sm font-semibold text-[#20201F]">
                                   Return Request
                                 </p>
-
                               </div>
 
                               <span
@@ -1098,13 +1062,13 @@ function Myorders() {
 
                             </div>
 
-                            <p className="text-xs text-[#77736D] mt-3">
+                            <p className="text-xs text-[#77736D] mt-3 break-words">
                               Reason: {returnRequest.reason}
                             </p>
 
                             {returnRequest.admin_note && (
 
-                              <p className="text-xs text-[#77736D] mt-2">
+                              <p className="text-xs text-[#77736D] mt-2 break-words">
                                 Admin response: {returnRequest.admin_note}
                               </p>
 
@@ -1116,7 +1080,7 @@ function Myorders() {
 
 
                         {/* Customer Actions */}
-                        <div className="flex flex-wrap gap-3 mt-7 pt-5 border-t border-[#EEE9E2]">
+                        <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-3 mt-7 pt-5 border-t border-[#EEE9E2]">
 
                           {/* Download Invoice Button */}
                           <button
@@ -1132,7 +1096,7 @@ function Myorders() {
                                 );
                               }
                             }}
-                            className="inline-flex items-center justify-center gap-2 bg-[#20201F] text-white px-5 py-3 rounded-full text-xs font-semibold hover:bg-[#B66A4B] transition"
+                            className="inline-flex items-center justify-center gap-2 bg-[#20201F] text-white px-5 py-3.5 sm:py-3 rounded-full text-xs font-semibold hover:bg-[#B66A4B] transition w-full sm:w-auto"
                           >
                             <Download size={15} />
                             Download Invoice
@@ -1146,7 +1110,7 @@ function Myorders() {
                               type="button"
                               disabled={actionLoading === order.id}
                               onClick={() => cancelOrder(order.id)}
-                              className="inline-flex items-center justify-center gap-2 border border-red-200 text-red-600 px-5 py-3 rounded-full text-xs font-semibold hover:bg-red-50 transition disabled:opacity-50"
+                              className="inline-flex items-center justify-center gap-2 border border-red-200 text-red-600 px-5 py-3.5 sm:py-3 rounded-full text-xs font-semibold hover:bg-red-50 transition disabled:opacity-50 w-full sm:w-auto"
                             >
 
                               <XCircle size={15} />
@@ -1167,7 +1131,7 @@ function Myorders() {
                               type="button"
                               disabled={actionLoading === order.id}
                               onClick={() => requestReturn(order.id)}
-                              className="inline-flex items-center justify-center gap-2 border border-[#D9C2B3] text-[#B66A4B] px-5 py-3 rounded-full text-xs font-semibold hover:bg-[#F8F0EB] transition disabled:opacity-50"
+                              className="inline-flex items-center justify-center gap-2 border border-[#D9C2B3] text-[#B66A4B] px-5 py-3.5 sm:py-3 rounded-full text-xs font-semibold hover:bg-[#F8F0EB] transition disabled:opacity-50 w-full sm:w-auto"
                             >
 
                               <RotateCcw size={15} />
@@ -1203,7 +1167,7 @@ function Myorders() {
       {/* Bottom Trust Strip */}
       <section className="border-t border-[#E5DED5] bg-[#F1EDE6]">
 
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 flex flex-wrap items-center justify-center gap-6 sm:gap-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-wrap items-center justify-center gap-5 sm:gap-12">
 
           <div className="flex items-center gap-2 text-xs text-[#77736D]">
             <ShieldCheck size={17} className="text-[#B66A4B]" />
