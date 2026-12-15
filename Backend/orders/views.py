@@ -34,7 +34,7 @@ def send_order_confirmation_email_background(order_id, request):
 import threading
 import logging
 from django.db import close_old_connections
-
+import logging
 
 def restore_order_stock(order):
     """
