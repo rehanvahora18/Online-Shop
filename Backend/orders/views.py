@@ -19,6 +19,22 @@ from coupons.models import Coupon
 from products.models import Product
 from .email_utils import send_order_confirmation_email
 
+logger = logging.getLogger(__name__)
+
+def send_order_confirmation_email_background(order_id, request):
+    close_old_connections()
+
+    try:
+        send_order_confirmation_email(order_id, request)
+    except Exception:
+        logger.exception("Order confirmation email failed.")
+    finally:
+        close_old_connections()
+
+import threading
+import logging
+from django.db import close_old_connections
+
 
 def restore_order_stock(order):
     """
@@ -218,11 +234,12 @@ class OrderViewSet(viewsets.ModelViewSet):
             
             
             transaction.on_commit(
-                lambda order_id=order.pk: send_order_confirmation_email(
-                    order_id,
-                    request
-                )
-            )
+              lambda order_id=order.pk, req=request: threading.Thread(
+              target=send_order_confirmation_email_background,
+              args=(order_id, req),
+               daemon=True
+               ).start()
+             )
             
             
             
