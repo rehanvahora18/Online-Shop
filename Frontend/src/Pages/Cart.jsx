@@ -42,21 +42,24 @@ function Cart() {
 
       {/* PAGE HEADER */}
       <section className="bg-[#EEE9E1]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-16">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-10 sm:py-16">
           <div className="flex items-center gap-3 mb-5">
             <span className="w-8 h-px bg-[#B66A4B]" />
-            <p className="text-[10px] uppercase tracking-[3px] font-semibold text-[#B66A4B]">
+            <p className="text-[10px] uppercase tracking-[2px] sm:tracking-[3px] font-semibold text-[#B66A4B]">
               Your shopping journey
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
             <div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.055em]">
-                Your shopping <span className="font-serif italic text-[#B66A4B]">bag.</span>
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.055em]">
+                Your shopping{" "}
+                <span className="font-serif italic text-[#B66A4B]">
+                  bag.
+                </span>
               </h1>
 
-              <p className="text-sm text-[#77736D] mt-4">
+              <p className="text-xs sm:text-sm text-[#77736D] mt-3 sm:mt-4">
                 Review your selections before making them yours.
               </p>
             </div>
@@ -72,20 +75,20 @@ function Cart() {
       </section>
 
       {/* CART CONTENT */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-12 lg:py-16">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-8 sm:py-12 lg:py-16">
 
         {cart.length === 0 ? (
           /* EMPTY CART */
-          <div className="bg-white border border-[#EAE5DD] rounded-2xl text-center px-5 py-20 sm:py-28">
-            <div className="w-20 h-20 rounded-full bg-[#F7F4EF] flex items-center justify-center mx-auto text-[#B66A4B]">
-              <ShoppingBag size={34} strokeWidth={1.4} />
+          <div className="bg-white border border-[#EAE5DD] rounded-2xl text-center px-5 py-16 sm:py-28">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#F7F4EF] flex items-center justify-center mx-auto text-[#B66A4B]">
+              <ShoppingBag size={30} strokeWidth={1.4} />
             </div>
 
             <p className="text-[10px] uppercase tracking-[3px] font-semibold text-[#B66A4B] mt-7">
               Nothing here yet
             </p>
 
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight mt-3">
+            <h2 className="text-2xl sm:text-4xl font-medium tracking-tight mt-3">
               Your bag is waiting.
             </h2>
 
@@ -96,19 +99,19 @@ function Cart() {
 
             <Link
               to="/products"
-              className="inline-flex items-center gap-3 !bg-[#20201F] !text-white px-7 py-4 rounded-full mt-8 text-sm font-semibold hover:!bg-[#B66A4B] hover:!text-white transition"
+              className="inline-flex items-center gap-3 !bg-[#20201F] !text-white px-6 sm:px-7 py-3.5 sm:py-4 rounded-full mt-8 text-sm font-semibold hover:!bg-[#B66A4B] hover:!text-white transition"
             >
               <ArrowLeft size={17} />
               Explore Products
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[1.65fr_0.85fr] gap-8 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.65fr_0.85fr] gap-7 sm:gap-8 lg:gap-12 items-start">
 
             {/* CART ITEMS */}
-            <div>
-              <div className="flex items-center justify-between border-b border-[#DDD5CA] pb-5 mb-6">
-                <h2 className="text-lg font-semibold">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between border-b border-[#DDD5CA] pb-4 sm:pb-5 mb-5 sm:mb-6">
+                <h2 className="text-base sm:text-lg font-semibold">
                   Shopping items
                 </h2>
 
@@ -117,25 +120,25 @@ function Cart() {
                 </span>
               </div>
 
-              <div className="space-y-5">
+              <div className="space-y-4 sm:space-y-5">
                 {cart.map((item) => (
                   <article
                     key={item.id}
-                    className="bg-white border border-[#EAE5DD] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-5"
+                    className="bg-white border border-[#EAE5DD] rounded-xl sm:rounded-2xl p-3 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5"
                   >
                     {/* PRODUCT IMAGE */}
                     <Link
                       to={`/products/${item.id}`}
-                      className="shrink-0"
+                      className="shrink-0 w-full sm:w-32"
                     >
                       {item.image ? (
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-full sm:w-32 h-48 sm:h-36 object-cover rounded-xl bg-[#F7F4EF]"
+                          className="w-full h-52 sm:w-32 sm:h-36 object-cover rounded-lg sm:rounded-xl bg-[#F7F4EF]"
                         />
                       ) : (
-                        <div className="w-full sm:w-32 h-48 sm:h-36 rounded-xl bg-[#F7F4EF] flex items-center justify-center text-[#A09A91]">
+                        <div className="w-full h-52 sm:w-32 sm:h-36 rounded-lg sm:rounded-xl bg-[#F7F4EF] flex items-center justify-center text-[#A09A91]">
                           <ShoppingBag size={30} />
                         </div>
                       )}
@@ -149,7 +152,7 @@ function Cart() {
                         </p>
 
                         <Link to={`/products/${item.id}`}>
-                          <h3 className="text-lg sm:text-xl font-semibold tracking-tight mt-2 hover:text-[#B66A4B] transition">
+                          <h3 className="text-base sm:text-xl font-semibold tracking-tight mt-2 hover:text-[#B66A4B] transition break-words">
                             {item.name}
                           </h3>
                         </Link>
@@ -159,7 +162,7 @@ function Cart() {
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between flex-wrap gap-4 mt-6">
+                      <div className="flex items-center justify-between flex-wrap gap-3 mt-5 sm:mt-6">
                         {/* QUANTITY */}
                         <div className="flex items-center border border-[#EAE5DD] rounded-full p-1">
                           <button
@@ -190,7 +193,7 @@ function Cart() {
                         {/* REMOVE */}
                         <button
                           onClick={() => handleRemove(item)}
-                          className="inline-flex items-center gap-2 text-xs font-semibold text-[#A09A91] hover:text-red-600 transition"
+                          className="inline-flex items-center gap-2 text-xs font-semibold text-[#A09A91] hover:text-red-600 transition py-2"
                         >
                           <Trash2 size={15} />
                           Remove
@@ -199,7 +202,7 @@ function Cart() {
                     </div>
 
                     {/* ITEM TOTAL */}
-                    <div className="sm:text-right sm:min-w-[105px] sm:border-l sm:border-[#F0ECE6] sm:pl-5 flex sm:flex-col justify-between items-center sm:items-end">
+                    <div className="sm:text-right sm:min-w-[105px] sm:border-l sm:border-[#F0ECE6] sm:pl-5 border-t sm:border-t-0 border-[#F0ECE6] pt-3 sm:pt-0 flex sm:flex-col justify-between items-center sm:items-end">
                       <p className="text-[10px] uppercase tracking-[1.5px] text-[#A09A91]">
                         Item total
                       </p>
@@ -214,7 +217,7 @@ function Cart() {
 
               <Link
                 to="/products"
-                className="inline-flex items-center gap-2 mt-8 text-sm font-semibold text-[#77736D] hover:text-[#B66A4B] transition"
+                className="inline-flex items-center gap-2 mt-7 sm:mt-8 text-sm font-semibold text-[#77736D] hover:text-[#B66A4B] transition"
               >
                 <ArrowLeft size={17} />
                 Continue shopping
@@ -222,18 +225,18 @@ function Cart() {
             </div>
 
             {/* ORDER SUMMARY */}
-            <aside className="lg:sticky lg:top-28">
-              <div className="bg-white border border-[#EAE5DD] rounded-2xl p-6 sm:p-8">
+            <aside className="w-full min-w-0 lg:sticky lg:top-28">
+              <div className="bg-white border border-[#EAE5DD] rounded-2xl p-5 sm:p-8">
                 <p className="text-[10px] uppercase tracking-[2.5px] text-[#B66A4B] font-semibold">
                   Almost yours
                 </p>
 
-                <h2 className="text-2xl font-semibold tracking-tight mt-3">
+                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mt-3">
                   Order Summary
                 </h2>
 
-                <div className="mt-8 space-y-5">
-                  <div className="flex justify-between items-center text-sm">
+                <div className="mt-6 sm:mt-8 space-y-5">
+                  <div className="flex justify-between items-center text-sm gap-3">
                     <span className="text-[#77736D]">
                       Subtotal
                     </span>
@@ -242,7 +245,7 @@ function Cart() {
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center text-sm">
+                  <div className="flex justify-between items-center text-sm gap-3">
                     <span className="text-[#77736D]">
                       Delivery
                     </span>
@@ -257,7 +260,7 @@ function Cart() {
                     <span className="font-semibold">
                       Total amount
                     </span>
-                    <span className="text-2xl font-bold tracking-tight">
+                    <span className="text-xl sm:text-2xl font-bold tracking-tight">
                       ₹{formatPrice(total)}
                     </span>
                   </div>
@@ -269,29 +272,29 @@ function Cart() {
 
                 <Link
                   to="/checkout"
-                 className="group w-full mt-8 !bg-[#20201F] !text-white py-4 px-5 rounded-full flex items-center justify-center gap-3 text-sm font-semibold hover:!bg-[#B66A4B] hover:!text-white transition-all duration-300"
+                  className="group w-full mt-7 sm:mt-8 !bg-[#20201F] !text-white py-4 px-4 sm:px-5 rounded-full flex items-center justify-center gap-3 text-sm font-semibold hover:!bg-[#B66A4B] hover:!text-white transition-all duration-300"
                 >
                   Proceed to Checkout
                   <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                 </Link>
 
-                <div className="mt-7 pt-6 border-t border-[#EAE5DD] space-y-4">
+                <div className="mt-6 sm:mt-7 pt-5 sm:pt-6 border-t border-[#EAE5DD] space-y-4">
                   <div className="flex items-center gap-3 text-[#77736D]">
-                    <Truck size={18} className="text-[#B66A4B]" />
+                    <Truck size={18} className="text-[#B66A4B] shrink-0" />
                     <span className="text-xs">
                       Reliable home delivery
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3 text-[#77736D]">
-                    <ShieldCheck size={18} className="text-[#B66A4B]" />
+                    <ShieldCheck size={18} className="text-[#B66A4B] shrink-0" />
                     <span className="text-xs">
                       Secure shopping experience
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3 text-[#77736D]">
-                    <PackageCheck size={18} className="text-[#B66A4B]" />
+                    <PackageCheck size={18} className="text-[#B66A4B] shrink-0" />
                     <span className="text-xs">
                       Carefully handled orders
                     </span>
