@@ -28,6 +28,8 @@ def send_resend_email(subject, to, html_content, text_content):
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "ShopEase/1.0",
         },
         method="POST",
     )
