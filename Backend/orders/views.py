@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal
 
 from django.db import transaction
@@ -31,10 +32,11 @@ def send_order_confirmation_email_background(order_id, request):
     finally:
         close_old_connections()
 
+import logging
 import threading
-import logging
-from django.db import close_old_connections
-import logging
+from decimal import Decimal
+
+from django.db import transaction, close_old_connections
 
 def restore_order_stock(order):
     """
