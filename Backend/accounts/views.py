@@ -1,4 +1,4 @@
-
+from .resend_email import send_resend_email
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework import generics, status
 from rest_framework.views import APIView
@@ -16,7 +16,9 @@ from django.core.cache import cache
 from django.core.mail import send_mail
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+import logging
 
+logger = logging.getLogger(__name__)
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
@@ -138,6 +140,7 @@ def get_otp_cache_keys(email):
     }
 
 
+
 class ForgotPasswordView(APIView):
     permission_classes = [AllowAny]
 
@@ -172,30 +175,39 @@ class ForgotPasswordView(APIView):
         cache.delete(keys["verified"])
 
         try:
-            send_mail(
+            send_resend_email(
                 subject="ShopEase - Password Reset OTP",
-                message=(
+                to=[email],
+                text_content=(
                     f"Your ShopEase password reset OTP is: {otp}\n\n"
                     "This OTP is valid for 5 minutes.\n"
                     "Do not share this OTP with anyone."
                 ),
-                from_email=None,
-                recipient_list=[email],
-                fail_silently=False,
+                html_content=f"""
+                    <h2>ShopEase Password Reset</h2>
+                    <p>Your password reset OTP is:</p>
+                    <h1>{otp}</h1>
+                    <p>This OTP is valid for 5 minutes.</p>
+                    <p>Do not share this OTP with anyone.</p>
+                """,
             )
 
         except Exception:
+            logger.exception("Failed to send password reset OTP")
+
             cache.delete(keys["otp"])
             cache.delete(keys["attempts"])
             cache.delete(keys["cooldown"])
 
-            return Response({
-                "detail": "Unable to send OTP. Please try again later."
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response(
+                {"detail": "Unable to send OTP. Please try again later."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
         return Response({
             "message": "If this email is registered, an OTP will be sent."
         }, status=status.HTTP_200_OK)
+
 
 
 class VerifyResetOTPView(APIView):

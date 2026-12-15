@@ -1,11 +1,10 @@
 
 import logging
 
-from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
+from accounts.resend_email import send_resend_email
 from .models import Order
 
 
@@ -71,20 +70,12 @@ def send_order_confirmation_email(order_id, request=None):
 
         subject = f"Order Confirmed! #{order.id} | ShopEase"
 
-        from_email = (
-            getattr(settings, "DEFAULT_FROM_EMAIL", "")
-            or settings.EMAIL_HOST_USER
-        )
-
-        email = EmailMultiAlternatives(
+        send_resend_email(
             subject=subject,
-            body=text_content,
-            from_email=from_email,
             to=[order.email],
+            html_content=html_content,
+            text_content=text_content,
         )
-
-        email.attach_alternative(html_content, "text/html")
-        email.send(fail_silently=False)
 
         logger.info(
             "Order confirmation email sent for Order #%s",
