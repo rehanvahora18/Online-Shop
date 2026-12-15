@@ -19,10 +19,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import API from "../../api/axios";
-import {
-  showError,
-  showSuccess,
-} from "../../utils/notify";
+import { showError, showSuccess } from "../../utils/notify";
 
 const statuses = [
   "Pending",
@@ -94,6 +91,169 @@ function getDateRange(dateFilter) {
   return null;
 }
 
+function formatDate(date) {
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatPrice(price) {
+  return `₹${Number(price || 0).toFixed(2)}`;
+}
+
+function OrderProducts({ order, onImageClick }) {
+  if (!order.items?.length) {
+    return (
+      <p className="text-sm text-[#999188]">No product details</p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {order.items.map((item, index) => (
+        <div
+          key={item.id || index}
+          className="flex items-center gap-3 min-w-0"
+        >
+          {item.product_image ? (
+            <button
+              type="button"
+              onClick={() =>
+                onImageClick({
+                  src: item.product_image,
+                  name: item.product_name,
+                })
+              }
+              className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl overflow-hidden border border-[#e7e0d6] bg-white"
+              title="View product image"
+            >
+              <img
+                src={item.product_image}
+                alt={item.product_name || "Product"}
+                className="w-full h-full object-cover"
+              />
+            </button>
+          ) : (
+            <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl border border-[#e7e0d6] bg-[#f7f4ef] flex items-center justify-center">
+              <ImageIcon size={19} className="text-[#b5aaa0]" />
+            </div>
+          )}
+
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-[#20201f] break-words">
+              {item.product_name || "Product"}
+            </p>
+            <p className="text-xs text-[#77736d] mt-1">
+              {formatPrice(item.price)} × {item.quantity}
+            </p>
+            <p className="text-xs font-medium text-[#b66a4b] mt-1">
+              Subtotal:{" "}
+              {formatPrice(Number(item.price) * Number(item.quantity))}
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function OrderStatusSelect({ order, updatingId, updateStatus }) {
+  return (
+    <div>
+      <select
+        value={order.status}
+        disabled={
+          updatingId === order.id || order.status === "Cancelled"
+        }
+        onChange={(e) => updateStatus(order.id, e.target.value)}
+        className="w-full sm:w-auto max-w-full border border-[#e7e0d6] rounded-lg px-3 py-2.5 text-xs bg-white text-[#20201f] outline-none focus:border-[#b66a4b] disabled:opacity-50"
+      >
+        {statuses.map((status) => (
+          <option key={status} value={status}>
+            {status}
+          </option>
+        ))}
+      </select>
+
+      {updatingId === order.id && (
+        <p className="text-[10px] text-[#b66a4b] mt-1">
+          Updating...
+        </p>
+      )}
+    </div>
+  );
+}
+
+function OrderCard({ order, updatingId, updateStatus, onImageClick }) {
+  return (
+    <article className="border border-[#e7e0d6] rounded-2xl p-4 sm:p-5 bg-white">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xs text-[#999188]">Order ID</p>
+          <h3 className="font-semibold text-[#20201f] mt-1">
+            #ORD-{order.id}
+          </h3>
+        </div>
+
+        <span
+          className={`inline-flex px-3 py-1.5 rounded-full border text-xs font-medium ${getStatusStyle(
+            order.status
+          )}`}
+        >
+          {order.status}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+        <div className="min-w-0">
+          <p className="text-xs text-[#999188]">Customer</p>
+          <p className="text-sm font-semibold text-[#20201f] mt-1 break-words">
+            {order.full_name}
+          </p>
+          <p className="text-xs text-[#77736d] mt-1 break-all">
+            {order.email}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-xs text-[#999188]">Order Date</p>
+          <p className="text-sm text-[#20201f] mt-1 flex items-center gap-2">
+            <CalendarDays size={14} className="text-[#b66a4b]" />
+            {formatDate(order.created_at)}
+          </p>
+        </div>
+      </div>
+
+      <div className="border-t border-[#eee9e1] mt-4 pt-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#999188] mb-3">
+          Purchased Products
+        </p>
+        <OrderProducts order={order} onImageClick={onImageClick} />
+      </div>
+
+      <div className="border-t border-[#eee9e1] mt-4 pt-4 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs text-[#999188]">Order Total</p>
+          <p className="text-lg font-semibold text-[#20201f] mt-1">
+            {formatPrice(order.total_amount)}
+          </p>
+        </div>
+
+        <div className="w-[48%] max-w-[190px]">
+          <p className="text-xs text-[#999188] mb-2">Update Status</p>
+          <OrderStatusSelect
+            order={order}
+            updatingId={updatingId}
+            updateStatus={updateStatus}
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function OrderManagement() {
   const [orders, setOrders] = useState([]);
   const [returnRequests, setReturnRequests] = useState([]);
@@ -156,10 +316,7 @@ export default function OrderManagement() {
   }
 
   async function refreshAll() {
-    await Promise.all([
-      fetchOrders(),
-      fetchReturnRequests(),
-    ]);
+    await Promise.all([fetchOrders(), fetchReturnRequests()]);
   }
 
   useEffect(() => {
@@ -181,9 +338,7 @@ export default function OrderManagement() {
   }, []);
 
   async function updateStatus(orderId, newStatus) {
-    const previousOrder = orders.find(
-      (order) => order.id === orderId
-    );
+    const previousOrder = orders.find((order) => order.id === orderId);
 
     if (!previousOrder || previousOrder.status === newStatus) return;
 
@@ -222,24 +377,20 @@ export default function OrderManagement() {
       title: isApprove
         ? "Approve Return Request?"
         : "Reject Return Request?",
-
       text: isApprove
         ? "You are approving this customer's return request."
         : "You are rejecting this customer's return request.",
-
       input: "textarea",
       inputLabel: "Admin Note (Optional)",
       inputPlaceholder: "Write a note for the customer...",
       inputAttributes: {
         maxlength: 1000,
       },
-
       showCancelButton: true,
       confirmButtonText: isApprove
         ? "Approve Return"
         : "Reject Return",
       cancelButtonText: "Cancel",
-
       confirmButtonColor: isApprove ? "#16834A" : "#B42318",
       cancelButtonColor: "#77736D",
       reverseButtons: true,
@@ -352,18 +503,18 @@ export default function OrderManagement() {
     endDate;
 
   const inputClass =
-    "w-full rounded-xl border border-[#e7e0d6] bg-white px-4 py-3 text-sm text-[#20201f] outline-none transition-all focus:border-[#b66a4b] focus:ring-2 focus:ring-[#b66a4b]/10";
+    "w-full min-w-0 rounded-xl border border-[#e7e0d6] bg-white px-4 py-3 text-sm text-[#20201f] outline-none transition-all focus:border-[#b66a4b] focus:ring-2 focus:ring-[#b66a4b]/10";
 
   return (
-    <div className="min-h-screen bg-[#f7f4ef]">
-      <div className="max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-12 py-10 md:py-14">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#f7f4ef]">
+      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-7 sm:py-10 md:py-14">
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
-          <div>
-            <div className="flex items-center gap-2 text-[#b66a4b] mb-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-[#b66a4b] mb-3 sm:mb-4">
               <ShoppingBag size={15} />
-              <p className="text-xs font-semibold uppercase tracking-[3px]">
+              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[2px] sm:tracking-[3px]">
                 Store Administration
               </p>
             </div>
@@ -372,15 +523,16 @@ export default function OrderManagement() {
               Orders<span className="text-[#b66a4b]">.</span>
             </h1>
 
-            <p className="text-[#77736d] mt-3 text-sm sm:text-base">
+            <p className="text-[#77736d] mt-2 sm:mt-3 text-sm sm:text-base">
               Monitor, manage and track customer orders.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={refreshAll}
             disabled={loading || returnLoading}
-            className="inline-flex items-center justify-center gap-2 border border-[#ded7cd] bg-white px-5 py-3 rounded-full text-sm font-medium text-[#20201f] hover:border-[#b66a4b] hover:text-[#b66a4b] transition disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#ded7cd] bg-white px-5 py-3 rounded-full text-sm font-medium text-[#20201f] hover:border-[#b66a4b] hover:text-[#b66a4b] transition disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -391,64 +543,75 @@ export default function OrderManagement() {
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mt-10">
-          <div className="bg-white border border-[#e7e0d6] rounded-2xl p-5 sm:p-6">
-            <div className="w-10 h-10 rounded-xl bg-[#f3e9df] flex items-center justify-center">
-              <ShoppingBag size={19} className="text-[#b66a4b]" />
-            </div>
-            <p className="text-sm text-[#77736d] mt-5">Total Orders</p>
-            <h2 className="text-3xl font-semibold text-[#20201f] mt-1">
-              {stats.total}
-            </h2>
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mt-7 sm:mt-10">
+          {[
+            {
+              label: "Total Orders",
+              value: stats.total,
+              icon: ShoppingBag,
+              iconBg: "bg-[#f3e9df]",
+              iconColor: "text-[#b66a4b]",
+            },
+            {
+              label: "Pending Orders",
+              value: stats.pending,
+              icon: Clock,
+              iconBg: "bg-amber-50",
+              iconColor: "text-amber-600",
+            },
+            {
+              label: "Shipped Orders",
+              value: stats.shipped,
+              icon: Truck,
+              iconBg: "bg-violet-50",
+              iconColor: "text-violet-600",
+            },
+            {
+              label: "Delivered Orders",
+              value: stats.delivered,
+              icon: CheckCircle2,
+              iconBg: "bg-emerald-50",
+              iconColor: "text-emerald-600",
+            },
+            {
+              label: "Pending Returns",
+              value: pendingReturns,
+              icon: RotateCcw,
+              iconBg: "bg-orange-50",
+              iconColor: "text-orange-600",
+            },
+          ].map((item) => {
+            const Icon = item.icon;
 
-          <div className="bg-white border border-[#e7e0d6] rounded-2xl p-5 sm:p-6">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
-              <Clock size={19} className="text-amber-600" />
-            </div>
-            <p className="text-sm text-[#77736d] mt-5">Pending Orders</p>
-            <h2 className="text-3xl font-semibold text-[#20201f] mt-1">
-              {stats.pending}
-            </h2>
-          </div>
+            return (
+              <div
+                key={item.label}
+                className="bg-white border border-[#e7e0d6] rounded-2xl p-4 sm:p-5 lg:p-6 min-w-0"
+              >
+                <div
+                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${item.iconBg} flex items-center justify-center`}
+                >
+                  <Icon size={18} className={item.iconColor} />
+                </div>
 
-          <div className="bg-white border border-[#e7e0d6] rounded-2xl p-5 sm:p-6">
-            <div className="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center">
-              <Truck size={19} className="text-violet-600" />
-            </div>
-            <p className="text-sm text-[#77736d] mt-5">Shipped Orders</p>
-            <h2 className="text-3xl font-semibold text-[#20201f] mt-1">
-              {stats.shipped}
-            </h2>
-          </div>
+                <p className="text-xs sm:text-sm text-[#77736d] mt-4 sm:mt-5">
+                  {item.label}
+                </p>
 
-          <div className="bg-white border border-[#e7e0d6] rounded-2xl p-5 sm:p-6">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-              <CheckCircle2 size={19} className="text-emerald-600" />
-            </div>
-            <p className="text-sm text-[#77736d] mt-5">Delivered Orders</p>
-            <h2 className="text-3xl font-semibold text-[#20201f] mt-1">
-              {stats.delivered}
-            </h2>
-          </div>
-
-          <div className="bg-white border border-[#e7e0d6] rounded-2xl p-5 sm:p-6">
-            <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center">
-              <RotateCcw size={19} className="text-orange-600" />
-            </div>
-            <p className="text-sm text-[#77736d] mt-5">Pending Returns</p>
-            <h2 className="text-3xl font-semibold text-[#20201f] mt-1">
-              {pendingReturns}
-            </h2>
-          </div>
+                <h2 className="text-2xl sm:text-3xl font-semibold text-[#20201f] mt-1">
+                  {item.value}
+                </h2>
+              </div>
+            );
+          })}
         </div>
 
         {/* Tabs */}
-        <div className="mt-10 bg-white border border-[#e7e0d6] rounded-2xl p-2 flex flex-col sm:flex-row gap-2">
+        <div className="mt-7 sm:mt-10 bg-white border border-[#e7e0d6] rounded-2xl p-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => setActiveTab("orders")}
-            className={`flex-1 flex items-center justify-center gap-2 px-5 py-4 rounded-xl text-sm font-semibold transition ${
+            className={`flex items-center justify-center gap-2 px-3 sm:px-5 py-3 sm:py-4 rounded-xl text-sm font-semibold transition ${
               activeTab === "orders"
                 ? "bg-[#20201f] text-white shadow-sm"
                 : "text-[#77736d] hover:bg-[#f7f4ef]"
@@ -456,11 +619,13 @@ export default function OrderManagement() {
           >
             <ShoppingBag size={17} />
             All Orders
-            <span className={`px-2 py-0.5 rounded-full text-xs ${
-              activeTab === "orders"
-                ? "bg-white/15 text-white"
-                : "bg-[#f3e9df] text-[#b66a4b]"
-            }`}>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
+                activeTab === "orders"
+                  ? "bg-white/15 text-white"
+                  : "bg-[#f3e9df] text-[#b66a4b]"
+              }`}
+            >
               {orders.length}
             </span>
           </button>
@@ -468,7 +633,7 @@ export default function OrderManagement() {
           <button
             type="button"
             onClick={() => setActiveTab("returns")}
-            className={`flex-1 flex items-center justify-center gap-2 px-5 py-4 rounded-xl text-sm font-semibold transition ${
+            className={`flex items-center justify-center gap-2 px-3 sm:px-5 py-3 sm:py-4 rounded-xl text-sm font-semibold transition ${
               activeTab === "returns"
                 ? "bg-[#20201f] text-white shadow-sm"
                 : "text-[#77736d] hover:bg-[#f7f4ef]"
@@ -476,11 +641,13 @@ export default function OrderManagement() {
           >
             <RotateCcw size={17} />
             Return Requests
-            <span className={`px-2 py-0.5 rounded-full text-xs ${
-              activeTab === "returns"
-                ? "bg-white/15 text-white"
-                : "bg-amber-50 text-amber-700"
-            }`}>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
+                activeTab === "returns"
+                  ? "bg-white/15 text-white"
+                  : "bg-amber-50 text-amber-700"
+              }`}
+            >
               {pendingReturns} Pending
             </span>
           </button>
@@ -490,22 +657,24 @@ export default function OrderManagement() {
         {activeTab === "orders" && (
           <>
             {/* Filters */}
-            <section className="mt-8 bg-white border border-[#e7e0d6] rounded-2xl overflow-hidden">
-              <div className="p-5 sm:p-7 border-b border-[#eee9e1]">
+            <section className="mt-6 sm:mt-8 bg-white border border-[#e7e0d6] rounded-2xl overflow-hidden">
+              <div className="p-4 sm:p-6 lg:p-7 border-b border-[#eee9e1]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#f3e9df] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#f3e9df] flex items-center justify-center shrink-0">
                     <SlidersHorizontal size={19} className="text-[#b66a4b]" />
                   </div>
 
                   <div>
-                    <h2 className="font-semibold text-[#20201f]">Find Orders</h2>
+                    <h2 className="font-semibold text-[#20201f]">
+                      Find Orders
+                    </h2>
                     <p className="text-xs text-[#999188] mt-1">
                       Search and filter your order records.
                     </p>
                   </div>
                 </div>
 
-                <div className="relative mt-6">
+                <div className="relative mt-5 sm:mt-6">
                   <Search
                     size={18}
                     className="absolute left-4 top-1/2 -translate-y-1/2 text-[#999188]"
@@ -513,14 +682,14 @@ export default function OrderManagement() {
 
                   <input
                     type="text"
-                    placeholder="Search by customer, email or order ID..."
+                    placeholder="Search customer, email or order ID..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className={`${inputClass} pl-11`}
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 sm:mt-5">
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#77736d] mb-2">
                       Order Status
@@ -591,7 +760,7 @@ export default function OrderManagement() {
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-5">
                   <p className="text-sm text-[#77736d]">
                     Showing{" "}
                     <span className="font-semibold text-[#20201f]">
@@ -602,6 +771,7 @@ export default function OrderManagement() {
 
                   {hasFilters && (
                     <button
+                      type="button"
                       onClick={clearFilters}
                       className="inline-flex items-center gap-2 text-sm font-medium text-[#b66a4b] hover:text-[#20201f] transition"
                     >
@@ -613,12 +783,12 @@ export default function OrderManagement() {
               </div>
             </section>
 
-            {/* Orders Table */}
-            <section className="mt-8 bg-white border border-[#e7e0d6] rounded-2xl overflow-hidden">
-              <div className="p-5 sm:p-7 border-b border-[#eee9e1]">
+            {/* Orders List */}
+            <section className="mt-6 sm:mt-8 bg-white border border-[#e7e0d6] rounded-2xl overflow-hidden">
+              <div className="p-4 sm:p-6 lg:p-7 border-b border-[#eee9e1]">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs uppercase tracking-[2px] text-[#b66a4b] font-semibold">
+                    <p className="text-[10px] sm:text-xs uppercase tracking-[2px] text-[#b66a4b] font-semibold">
                       Order Directory
                     </p>
                     <h2 className="text-xl sm:text-2xl font-semibold text-[#20201f] mt-2">
@@ -626,7 +796,7 @@ export default function OrderManagement() {
                     </h2>
                   </div>
 
-                  <span className="text-xs text-[#77736d] bg-[#f7f4ef] px-3 py-2 rounded-full">
+                  <span className="text-xs text-[#77736d] bg-[#f7f4ef] px-3 py-2 rounded-full shrink-0">
                     {filteredOrders.length} Results
                   </span>
                 </div>
@@ -652,6 +822,7 @@ export default function OrderManagement() {
                   </h3>
                   <p className="text-sm text-[#77736d] mt-2">{error}</p>
                   <button
+                    type="button"
                     onClick={fetchOrders}
                     className="mt-5 px-6 py-3 bg-[#20201f] text-white rounded-full text-sm hover:bg-[#b66a4b] transition"
                   >
@@ -673,6 +844,7 @@ export default function OrderManagement() {
                   </p>
                   {hasFilters && (
                     <button
+                      type="button"
                       onClick={clearFilters}
                       className="mt-5 text-sm font-semibold text-[#b66a4b] hover:text-[#20201f]"
                     >
@@ -681,162 +853,99 @@ export default function OrderManagement() {
                   )}
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left min-w-[1250px]">
-                    <thead>
-                      <tr className="bg-[#faf8f4] text-[#77736d] text-xs uppercase tracking-wider">
-                        <th className="px-5 py-5 font-semibold">Order ID</th>
-                        <th className="px-5 py-5 font-semibold">Customer</th>
-                        <th className="px-5 py-5 font-semibold">Date</th>
-                        <th className="px-5 py-5 font-semibold">Purchased Products</th>
-                        <th className="px-5 py-5 font-semibold">Total</th>
-                        <th className="px-5 py-5 font-semibold">Status</th>
-                        <th className="px-5 py-5 font-semibold">Update Status</th>
-                      </tr>
-                    </thead>
+                <>
+                  {/* Mobile Order Cards */}
+                  <div className="grid grid-cols-1 md:hidden gap-3 p-3 sm:p-4">
+                    {filteredOrders.map((order) => (
+                      <OrderCard
+                        key={order.id}
+                        order={order}
+                        updatingId={updatingId}
+                        updateStatus={updateStatus}
+                        onImageClick={setSelectedImage}
+                      />
+                    ))}
+                  </div>
 
-                    <tbody>
-                      {filteredOrders.map((order) => (
-                        <tr
-                          key={order.id}
-                          className="border-t border-[#eee9e1] hover:bg-[#faf8f4] transition-colors"
-                        >
-                          <td className="px-5 py-5">
-                            <span className="font-semibold text-sm text-[#20201f]">
-                              #ORD-{order.id}
-                            </span>
-                          </td>
-
-                          <td className="px-5 py-5">
-                            <p className="font-semibold text-sm text-[#20201f]">
-                              {order.full_name}
-                            </p>
-                            <p className="text-xs text-[#999188] mt-1">
-                              {order.email}
-                            </p>
-                          </td>
-
-                          <td className="px-5 py-5">
-                            <div className="flex items-center gap-2 text-sm text-[#77736d]">
-                              <CalendarDays size={15} />
-                              {new Date(order.created_at).toLocaleDateString(
-                                "en-IN",
-                                {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                }
-                              )}
-                            </div>
-                          </td>
-
-                          <td className="px-5 py-5">
-                            <div className="space-y-3">
-                              {order.items?.length > 0 ? (
-                                order.items.map((item, index) => (
-                                  <div
-                                    key={item.id || index}
-                                    className="flex items-center gap-3 min-w-[280px]"
-                                  >
-                                    {item.product_image ? (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          setSelectedImage({
-                                            src: item.product_image,
-                                            name: item.product_name,
-                                          })
-                                        }
-                                        title="Click to view image"
-                                        className="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-[#e7e0d6] bg-white cursor-zoom-in hover:border-[#b66a4b] transition"
-                                      >
-                                        <img
-                                          src={item.product_image}
-                                          alt={item.product_name}
-                                          className="w-full h-full object-cover"
-                                        />
-                                      </button>
-                                    ) : (
-                                      <div className="w-14 h-14 shrink-0 rounded-xl border border-[#e7e0d6] bg-[#f7f4ef] flex items-center justify-center">
-                                        <ImageIcon
-                                          size={20}
-                                          className="text-[#b5aaa0]"
-                                        />
-                                      </div>
-                                    )}
-
-                                    <div className="min-w-0">
-                                      <p className="text-sm font-semibold text-[#20201f]">
-                                        {item.product_name || "Product"}
-                                      </p>
-                                      <p className="text-xs text-[#77736d] mt-1">
-                                        ₹{Number(item.price).toFixed(2)} ×{" "}
-                                        {item.quantity}
-                                      </p>
-                                      <p className="text-xs font-medium text-[#b66a4b] mt-1">
-                                        Subtotal: ₹
-                                        {(
-                                          Number(item.price) *
-                                          Number(item.quantity)
-                                        ).toFixed(2)}
-                                      </p>
-                                    </div>
-                                  </div>
-                                ))
-                              ) : (
-                                <span className="text-sm text-[#999188]">
-                                  No product details
-                                </span>
-                              )}
-                            </div>
-                          </td>
-
-                          <td className="px-5 py-5">
-                            <span className="font-semibold text-sm text-[#20201f]">
-                              ₹{Number(order.total_amount).toFixed(2)}
-                            </span>
-                          </td>
-
-                          <td className="px-5 py-5">
-                            <span
-                              className={`inline-flex px-3 py-1.5 rounded-full border text-xs font-medium ${getStatusStyle(
-                                order.status
-                              )}`}
-                            >
-                              {order.status}
-                            </span>
-                          </td>
-
-                          <td className="px-5 py-5">
-                            <select
-                              value={order.status}
-                              disabled={
-                                updatingId === order.id ||
-                                order.status === "Cancelled"
-                              }
-                              onChange={(e) =>
-                                updateStatus(order.id, e.target.value)
-                              }
-                              className="border border-[#e7e0d6] rounded-lg px-3 py-2 text-xs bg-white text-[#20201f] outline-none focus:border-[#b66a4b] disabled:opacity-50"
-                            >
-                              {statuses.map((status) => (
-                                <option key={status} value={status}>
-                                  {status}
-                                </option>
-                              ))}
-                            </select>
-
-                            {updatingId === order.id && (
-                              <p className="text-[10px] text-[#b66a4b] mt-1">
-                                Updating...
-                              </p>
-                            )}
-                          </td>
+                  {/* Desktop Orders Table */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full text-left min-w-[1150px]">
+                      <thead>
+                        <tr className="bg-[#faf8f4] text-[#77736d] text-xs uppercase tracking-wider">
+                          <th className="px-5 py-5 font-semibold">Order ID</th>
+                          <th className="px-5 py-5 font-semibold">Customer</th>
+                          <th className="px-5 py-5 font-semibold">Date</th>
+                          <th className="px-5 py-5 font-semibold">Purchased Products</th>
+                          <th className="px-5 py-5 font-semibold">Total</th>
+                          <th className="px-5 py-5 font-semibold">Status</th>
+                          <th className="px-5 py-5 font-semibold">Update Status</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+
+                      <tbody>
+                        {filteredOrders.map((order) => (
+                          <tr
+                            key={order.id}
+                            className="border-t border-[#eee9e1] hover:bg-[#faf8f4] transition-colors"
+                          >
+                            <td className="px-5 py-5">
+                              <span className="font-semibold text-sm text-[#20201f]">
+                                #ORD-{order.id}
+                              </span>
+                            </td>
+
+                            <td className="px-5 py-5">
+                              <p className="font-semibold text-sm text-[#20201f]">
+                                {order.full_name}
+                              </p>
+                              <p className="text-xs text-[#999188] mt-1 break-all max-w-[180px]">
+                                {order.email}
+                              </p>
+                            </td>
+
+                            <td className="px-5 py-5">
+                              <div className="flex items-center gap-2 text-sm text-[#77736d]">
+                                <CalendarDays size={15} />
+                                {formatDate(order.created_at)}
+                              </div>
+                            </td>
+
+                            <td className="px-5 py-5 min-w-[280px]">
+                              <OrderProducts
+                                order={order}
+                                onImageClick={setSelectedImage}
+                              />
+                            </td>
+
+                            <td className="px-5 py-5">
+                              <span className="font-semibold text-sm text-[#20201f]">
+                                {formatPrice(order.total_amount)}
+                              </span>
+                            </td>
+
+                            <td className="px-5 py-5">
+                              <span
+                                className={`inline-flex px-3 py-1.5 rounded-full border text-xs font-medium ${getStatusStyle(
+                                  order.status
+                                )}`}
+                              >
+                                {order.status}
+                              </span>
+                            </td>
+
+                            <td className="px-5 py-5">
+                              <OrderStatusSelect
+                                order={order}
+                                updatingId={updatingId}
+                                updateStatus={updateStatus}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </section>
           </>
@@ -844,11 +953,11 @@ export default function OrderManagement() {
 
         {/* RETURN REQUESTS TAB */}
         {activeTab === "returns" && (
-          <section className="mt-8 bg-white border border-[#e7e0d6] rounded-2xl overflow-hidden">
-            <div className="p-5 sm:p-7 border-b border-[#eee9e1]">
+          <section className="mt-6 sm:mt-8 bg-white border border-[#e7e0d6] rounded-2xl overflow-hidden">
+            <div className="p-4 sm:p-6 lg:p-7 border-b border-[#eee9e1]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs uppercase tracking-[2px] text-[#b66a4b] font-semibold">
+                  <p className="text-[10px] sm:text-xs uppercase tracking-[2px] text-[#b66a4b] font-semibold">
                     Customer Service
                   </p>
 
@@ -861,12 +970,13 @@ export default function OrderManagement() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center justify-between sm:justify-end gap-3">
                   <span className="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-3 py-2 rounded-full font-semibold">
                     {pendingReturns} Pending
                   </span>
 
                   <button
+                    type="button"
                     onClick={fetchReturnRequests}
                     disabled={returnLoading}
                     className="w-10 h-10 rounded-full border border-[#e7e0d6] flex items-center justify-center text-[#77736d] hover:text-[#b66a4b] hover:border-[#b66a4b] transition disabled:opacity-50"
@@ -894,10 +1004,9 @@ export default function OrderManagement() {
             ) : returnError ? (
               <div className="py-14 px-5 text-center">
                 <XCircle size={28} className="mx-auto text-red-500" />
-                <p className="text-sm text-[#77736d] mt-4">
-                  {returnError}
-                </p>
+                <p className="text-sm text-[#77736d] mt-4">{returnError}</p>
                 <button
+                  type="button"
                   onClick={fetchReturnRequests}
                   className="mt-5 px-6 py-3 bg-[#20201f] text-white rounded-full text-sm hover:bg-[#b66a4b] transition"
                 >
@@ -931,7 +1040,7 @@ export default function OrderManagement() {
                   return (
                     <div
                       key={request.id}
-                      className="p-5 sm:p-7 hover:bg-[#fcfbf9] transition-colors"
+                      className="p-4 sm:p-6 lg:p-7 hover:bg-[#fcfbf9] transition-colors"
                     >
                       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
                         <div className="flex-1 min-w-0">
@@ -950,19 +1059,19 @@ export default function OrderManagement() {
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
-                            <div className="flex items-start gap-3">
+                            <div className="flex items-start gap-3 min-w-0">
                               <div className="w-9 h-9 rounded-xl bg-[#f3e9df] flex items-center justify-center shrink-0">
                                 <User size={17} className="text-[#b66a4b]" />
                               </div>
 
-                              <div>
+                              <div className="min-w-0">
                                 <p className="text-[10px] uppercase tracking-wider text-[#999188] font-semibold">
                                   Customer
                                 </p>
-                                <p className="text-sm font-semibold text-[#20201f] mt-1">
+                                <p className="text-sm font-semibold text-[#20201f] mt-1 break-words">
                                   {relatedOrder?.full_name || "Customer"}
                                 </p>
-                                <p className="text-xs text-[#999188] mt-1">
+                                <p className="text-xs text-[#999188] mt-1 break-all">
                                   {relatedOrder?.email || ""}
                                 </p>
                               </div>
@@ -993,20 +1102,13 @@ export default function OrderManagement() {
                                   Request Date
                                 </p>
                                 <p className="text-sm font-medium text-[#20201f] mt-1">
-                                  {new Date(request.created_at).toLocaleDateString(
-                                    "en-IN",
-                                    {
-                                      day: "2-digit",
-                                      month: "short",
-                                      year: "numeric",
-                                    }
-                                  )}
+                                  {formatDate(request.created_at)}
                                 </p>
                               </div>
                             </div>
                           </div>
 
-                          <div className="mt-6 bg-[#f7f4ef] rounded-xl p-4">
+                          <div className="mt-5 sm:mt-6 bg-[#f7f4ef] rounded-xl p-4">
                             <div className="flex items-center gap-2 mb-2">
                               <FileText size={16} className="text-[#b66a4b]" />
                               <p className="text-xs font-semibold uppercase tracking-wider text-[#77736d]">
@@ -1014,7 +1116,7 @@ export default function OrderManagement() {
                               </p>
                             </div>
 
-                            <p className="text-sm text-[#20201f] leading-6 whitespace-pre-wrap">
+                            <p className="text-sm text-[#20201f] leading-6 whitespace-pre-wrap break-words">
                               {request.reason}
                             </p>
                           </div>
@@ -1024,7 +1126,7 @@ export default function OrderManagement() {
                               <p className="text-xs font-semibold text-[#b66a4b] mb-2">
                                 Admin Note
                               </p>
-                              <p className="text-sm text-[#77736d] leading-6 whitespace-pre-wrap">
+                              <p className="text-sm text-[#77736d] leading-6 whitespace-pre-wrap break-words">
                                 {request.admin_note}
                               </p>
                             </div>
@@ -1032,8 +1134,8 @@ export default function OrderManagement() {
 
                           {relatedOrder && (
                             <p className="text-xs text-[#999188] mt-4">
-                              Order Total: ₹
-                              {Number(relatedOrder.total_amount).toFixed(2)}
+                              Order Total:{" "}
+                              {formatPrice(relatedOrder.total_amount)}
                             </p>
                           )}
                         </div>
@@ -1046,7 +1148,7 @@ export default function OrderManagement() {
                               onClick={() =>
                                 reviewReturnRequest(request, "approve")
                               }
-                              className="inline-flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 py-3 rounded-full text-xs font-semibold hover:bg-emerald-700 transition disabled:opacity-50"
+                              className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 py-3 rounded-full text-xs font-semibold hover:bg-emerald-700 transition disabled:opacity-50"
                             >
                               <CheckCircle2 size={16} />
                               {reviewingId === request.id
@@ -1060,7 +1162,7 @@ export default function OrderManagement() {
                               onClick={() =>
                                 reviewReturnRequest(request, "reject")
                               }
-                              className="inline-flex items-center justify-center gap-2 border border-red-200 text-red-600 px-5 py-3 rounded-full text-xs font-semibold hover:bg-red-50 transition disabled:opacity-50"
+                              className="w-full inline-flex items-center justify-center gap-2 border border-red-200 text-red-600 px-5 py-3 rounded-full text-xs font-semibold hover:bg-red-50 transition disabled:opacity-50"
                             >
                               <XCircle size={16} />
                               Reject Return
@@ -1089,7 +1191,7 @@ export default function OrderManagement() {
             <button
               type="button"
               onClick={() => setSelectedImage(null)}
-              className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition"
               aria-label="Close image preview"
             >
               <X size={25} />
@@ -1104,7 +1206,7 @@ export default function OrderManagement() {
                 alt={selectedImage.name}
                 className="max-w-full max-h-[78vh] object-contain rounded-lg"
               />
-              <p className="text-white text-sm font-medium text-center">
+              <p className="text-white text-sm font-medium text-center break-words">
                 {selectedImage.name}
               </p>
             </div>
@@ -1112,7 +1214,7 @@ export default function OrderManagement() {
         )}
 
         {/* Footer */}
-        <div className="mt-12 pt-6 border-t border-[#ded7cd] flex flex-col sm:flex-row justify-between gap-3 text-xs text-[#999188]">
+        <div className="mt-10 sm:mt-12 pt-6 border-t border-[#ded7cd] flex flex-col sm:flex-row justify-between gap-3 text-xs text-[#999188]">
           <p>ShopEase Order Administration</p>
           <p>Every order, carefully managed.</p>
         </div>
